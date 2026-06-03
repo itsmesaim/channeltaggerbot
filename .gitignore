@@ -9,5 +9,17 @@ wheels/
 # Virtual environments
 .venv
 
-# environments
+# Environments
 .env
+
+# Database & logs
+*.db
+*.log
+
+# Telegram session files
+*.session
+*.session-journal
+
+# uv
+.python-version
+uv.lock

@@ -3,7 +3,6 @@ import os
 import logging
 from dotenv import load_dotenv
 from aiogram import Bot, Dispatcher
-from aiogram.enums import ParseMode
 from aiogram.client.default import DefaultBotProperties
 from handlers import start, channels, settings, posts
 from middleware.force_join import ForceJoinMiddleware
@@ -12,15 +11,11 @@ import db
 load_dotenv()
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 
-# Logging setup 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
-    handlers=[
-        logging.StreamHandler(),  # terminal
-        logging.FileHandler("taggerbot.log"),  # file
-    ],
+    handlers=[logging.StreamHandler(), logging.FileHandler("taggerbot.log")],
 )
 logger = logging.getLogger(__name__)
 
@@ -28,12 +23,10 @@ logger = logging.getLogger(__name__)
 async def main():
     db.init_db()
 
-    bot = Bot(
-        token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.MARKDOWN)
-    )
+    bot = Bot(token=BOT_TOKEN)  # no default parse_mode
+
     dp = Dispatcher()
 
-    # Force join middleware — applies to all user messages
     dp.message.middleware(ForceJoinMiddleware())
 
     dp.include_router(start.router)

@@ -1,8 +1,10 @@
+import logging
 from aiogram import Router
 from aiogram.types import Message
 import db
 
 router = Router()
+logger = logging.getLogger(__name__)
 
 
 def build_text(original, header, footer, mode):
@@ -33,12 +35,18 @@ async def handle_channel_post(msg: Message):
     new_text = build_text(current_text, header, footer, mode)
 
     if new_text == current_text:
+        logger.info("No change needed, skipping edit")
         return
 
     try:
         if msg.text:
-            await msg.edit_text(new_text)
-        elif msg.caption is not None:
-            await msg.edit_caption(new_text)
+            await msg.bot.edit_message_text(
+                chat_id=msg.chat.id, message_id=msg.message_id, text=new_text
+            )
+        else:
+            await msg.bot.edit_message_caption(
+                chat_id=msg.chat.id, message_id=msg.message_id, caption=new_text
+            )
+        logger.info(f"Edited msg {msg.message_id} in {msg.chat.title}")
     except Exception as e:
-        print(f"[ERROR] chat {msg.chat.id} | msg {msg.message_id}: {e}")
+        logger.error(f"Failed msg {msg.message_id} in {msg.chat.title}: {e}")
